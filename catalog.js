@@ -30,9 +30,10 @@
   };
 
   // Wix-hosted images get resized to a sensible size; local images are used as-is.
+  // Local paths are URL-encoded so names with spaces or symbols still load.
   const src = url => /static\.wixstatic\.com\/media\/[^/]+$/.test(url)
     ? url + "/v1/fill/w_700,h_700,al_c,q_85/cover.jpg"
-    : url;
+    : /^https?:/i.test(url) ? url : encodeURI(url);
 
   const hidden = v => /^(1|yes|true|x)$/i.test(v || "");
 
