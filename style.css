@@ -14,7 +14,7 @@ body {
   overflow-x: clip;
 }
 a { color: inherit; }
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 
 /* Header */
 header {
