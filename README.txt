@@ -13,6 +13,8 @@ ADDING OR EDITING A CREDIT
     Title, Artist, Date (year), Date [FULL] (YYYY-MM-DD, controls the order),
     Short Description (your roles), Song URL (or blank),
     Exclusions: put 1 to hide a credit.
+    Priority: put 1, 2, 3... to pin credits to the top in that order.
+      Leave blank for everything else (sorted newest first by Date [FULL]).
     Photo: type the cover's location as TEXT, e.g. images/my-song.jpg (a file
     uploaded to the "images" folder on GitHub) or a full image web address.
     Pictures pasted into cells don't come through. If Photo is blank, the site
