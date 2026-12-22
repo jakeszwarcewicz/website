@@ -1,4 +1,4 @@
-// Builds the CATALOG grid from credits.csv. You shouldn't need to edit this file.
+// Builds the CATALOG grid from your Google Sheet (backup: credits.csv). You shouldn't need to edit this file.
 //
 // credits.csv columns used:
 //   Title, Artist, Photo, Date, Date [FULL], Short Description (your roles), Song URL,
@@ -50,16 +50,30 @@
     </li>`;
   };
 
+  // Live credits come from the published Google Sheet. The repo's credits.csv is the
+  // backup (used if Google can't be reached) and supplies cover art for any row whose
+  // Photo cell in the Sheet is blank (matched by Title).
+  const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYoqlxxN7LXIf4eQWBiewL85r2iLG0UNj_s3TJagtEO5kGF4i7Qt8zYd8A7Rcr2Q-Nkoagq-SRjMsx/pub?output=csv";
+
+  const get = url => fetch(url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(parseCSV);
+  const key = t => (t || "").trim().toLowerCase();
+
   const list = document.getElementById("catalog");
-  fetch("credits.csv")
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(text => {
-      const credits = parseCSV(text)
-        .filter(c => c.Title && !hidden(c.Exclusions))
-        .sort((a, b) => (b["Date [FULL]"] || b.Date || "").localeCompare(a["Date [FULL]"] || a.Date || ""));
-      list.innerHTML = credits.map(card).join("");
-    })
-    .catch(() => {
-      list.outerHTML = `<p style="text-align:center">The catalog couldn't load. If you opened this file straight from your computer, preview it through a local web server instead (see README.txt).</p>`;
-    });
+  Promise.allSettled([get(SHEET_CSV), get("credits.csv")]).then(([sheet, local]) => {
+    const backup = local.status === "fulfilled" ? local.value : [];
+    const live = sheet.status === "fulfilled" && sheet.value.length ? sheet.value : null;
+    const rows = live || backup;
+    if (!rows.length) throw new Error("no data");
+
+    const photos = new Map(backup.filter(c => c.Photo).map(c => [key(c.Title), c.Photo]));
+    rows.forEach(c => { if (!c.Photo) c.Photo = photos.get(key(c.Title)) || ""; });
+
+    const credits = rows
+      .filter(c => c.Title && !hidden(c.Exclusions))
+      .sort((a, b) => (b["Date [FULL]"] || b.Date || "").localeCompare(a["Date [FULL]"] || a.Date || ""));
+    list.dataset.source = live ? "sheet" : "backup";
+    list.innerHTML = credits.map(card).join("");
+  }).catch(() => {
+    list.outerHTML = `<p style="text-align:center">The catalog couldn't load. If you opened this file straight from your computer, preview it through a local web server instead (see README.txt).</p>`;
+  });
 }
