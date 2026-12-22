@@ -3,7 +3,7 @@
 // credits.csv columns used:
 //   Title, Artist, Photo, Date, Date [FULL], Short Description (your roles), Song URL,
 //   Exclusions (put 1 to hide a credit from the site)
-// Credits are shown newest first, sorted by "Date [FULL]" (YYYY-MM-DD).
+// Order: rows with a Priority number first (1, 2, 3...), then the rest newest first by "Date [FULL]".
 {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -35,6 +35,8 @@
     ? url + "/v1/fill/w_700,h_700,al_c,q_85/cover.jpg"
     : /^https?:/i.test(url) ? url : encodeURI(url);
 
+  // Priority: any number (1 = first). Blank = no priority, sorted after all prioritized rows.
+  const prio = c => { const n = parseFloat(c.Priority); return Number.isFinite(n) ? n : Infinity; };
   const hidden = v => /^(1|yes|true|x)$/i.test(v || "");
 
   const card = c => {
@@ -71,7 +73,13 @@
 
     const credits = rows
       .filter(c => c.Title && !hidden(c.Exclusions))
-      .sort((a, b) => (b["Date [FULL]"] || b.Date || "").localeCompare(a["Date [FULL]"] || a.Date || ""));
+      .sort((a, b) => {
+        // 1) Rows with a Priority number come first, lowest number first.
+        const pa = prio(a), pb = prio(b);
+        if (pa !== pb) return pa - pb;
+        // 2) Then newest first by Date [FULL].
+        return (b["Date [FULL]"] || b.Date || "").localeCompare(a["Date [FULL]"] || a.Date || "");
+      });
     list.dataset.source = live ? "sheet" : "backup";
     list.innerHTML = credits.map(card).join("");
   }).catch(() => {
