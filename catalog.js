@@ -39,7 +39,7 @@
 
   const card = c => {
     const img = c.Photo
-      ? `<img src="${esc(src(c.Photo))}" alt="${esc(c.Title)} cover art" loading="lazy" width="700" height="700">`
+      ? `<img src="${esc(src(c.Photo))}" alt="${esc(c.Title)} cover art" loading="lazy" width="700" height="700" onerror="this.onerror=null;this.alt='';this.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7'">`
       : `<div class="noimg" aria-hidden="true"></div>`;
     const art = c["Song URL"] ? `<a href="${esc(c["Song URL"])}" target="_blank" rel="noopener">${img}</a>` : img;
     return `<li class="card">
